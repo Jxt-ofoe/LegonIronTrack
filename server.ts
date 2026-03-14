@@ -9,14 +9,24 @@ const JWT_SECRET = process.env.JWT_SECRET || "super-secret-key";
 const app = express();
 app.use(express.json());
 
-async function startServer() {
-  // Initialize DB
-  try {
-    await initDb();
-    console.log("Database initialized");
-  } catch (err) {
-    console.error("Failed to initialize DB:", err);
+let dbInitialized = false;
+
+// Initialize database on first request
+app.use(async (req: any, res: any, next: any) => {
+  if (!dbInitialized) {
+    try {
+      await initDb();
+      console.log("Database initialized");
+      dbInitialized = true;
+    } catch (err) {
+      console.error("Failed to initialize DB:", err);
+      return res.status(500).json({ error: "Database initialization failed" });
+    }
   }
+  next();
+});
+
+async function startServer() {
 
   // Auth Middleware
   const authenticateToken = (req: any, res: any, next: any) => {
@@ -316,6 +326,9 @@ async function startServer() {
   }
 }
 
-startServer().catch(console.error);
+// Only start server locally
+if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
+  startServer().catch(console.error);
+}
 
 export default app;
