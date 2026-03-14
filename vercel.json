@@ -1,7 +1,7 @@
 {
   "version": 2,
   "buildCommand": "npm run build",
-  "public": "dist",
+  "public": true,
   "env": {
     "NODE_ENV": "production"
   }
